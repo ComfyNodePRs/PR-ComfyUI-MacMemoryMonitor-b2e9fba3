@@ -1,0 +1,3 @@
+# psutil and torch are already provided by ComfyUI on Apple Silicon.
+# Listed here only for completeness / non-standard environments.
+psutil

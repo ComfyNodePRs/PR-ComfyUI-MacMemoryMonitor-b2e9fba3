@@ -1,0 +1,221 @@
+{
+  "last_node_id": 5,
+  "last_link_id": 3,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "MfluxModelLoader",
+      "pos": [
+        80,
+        180
+      ],
+      "size": [
+        300,
+        180
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "model",
+          "type": "MFLUX_MODEL",
+          "links": [
+            1
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MfluxModelLoader"
+      },
+      "widgets_values": [
+        "schnell",
+        "none",
+        "(none)",
+        "",
+        false,
+        true
+      ]
+    },
+    {
+      "id": 2,
+      "type": "MfluxModelSampler",
+      "pos": [
+        430,
+        180
+      ],
+      "size": [
+        380,
+        420
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MFLUX_MODEL",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            2
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "info",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MfluxModelSampler"
+      },
+      "widgets_values": [
+        "a red fox sitting in a snowy forest at dawn, photographic, shallow depth of field",
+        "auto",
+        "",
+        42,
+        "fixed",
+        0,
+        0.0,
+        1024,
+        1024,
+        "auto",
+        "(model default)",
+        false,
+        0.6
+      ]
+    },
+    {
+      "id": 3,
+      "type": "MacMemProbe",
+      "pos": [
+        860,
+        180
+      ],
+      "size": [
+        280,
+        140
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input",
+          "type": "*",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "*",
+          "links": [
+            3
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "report",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MacMemProbe"
+      },
+      "widgets_values": [
+        "after-sampler"
+      ]
+    },
+    {
+      "id": 4,
+      "type": "PreviewImage",
+      "pos": [
+        1180,
+        180
+      ],
+      "size": [
+        320,
+        320
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 3
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 5,
+      "type": "MarkdownNote",
+      "pos": [
+        80,
+        420
+      ],
+      "size": [
+        360,
+        380
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "## Mac Memory Monitor \u2014 Mflux AnyModel example\n\n**What this shows:** an MLX/mflux text-to-image run with the memory monitor watching it.\n\n### How to use\n1. Make sure the floating **Mac Memory** panel is visible (top-left; toggle via the settings gear \u2192 \"Mac Memory Monitor: show panel\").\n2. Pick a model in **mflux Model Loader**. `quantize=8` or `4` uses far less memory than `none`.\n3. Edit the prompt in **mflux Sampler** and press **Queue Prompt**.\n4. Watch the panel during the run: the title shows a green dot, **Unified RAM** and **MPS driver** bars climb, and a yellow tick marks the peak for this run.\n5. The **Mac Memory Probe** node sits on the image wire after the sampler; it prints a memory snapshot to the console at that point in the run.\n\n### \u26a0\ufe0f MLX memory accumulation (important)\nMLX/mflux manages its own Metal memory outside ComfyUI's model manager, so the panel may show **\"no models loaded\"** even while **MPS driver** memory is high. With `keep_loaded=true`, memory is NOT freed between runs and **MPS driver climbs every generation** \u2014 on a unified-memory Mac this can hit the budget and **crash (OOM)** after a few runs.\n\nThis example ships with **`keep_loaded=false`** so the model is freed between runs. If you turn it on for speed, watch the MPS-driver bar and use ComfyUI's *Free memory / Unload models* (or lower `quantize`) before it reaches the budget.\n\n### Tips\n- Move the probe onto any other wire to measure memory at that exact point in the graph.\n- If **Swap** turns orange and keeps rising, you're over unified-memory budget \u2014 quantize the model or reduce resolution."
+      ]
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "MFLUX_MODEL"
+    ],
+    [
+      2,
+      2,
+      0,
+      3,
+      0,
+      "IMAGE"
+    ],
+    [
+      3,
+      3,
+      0,
+      4,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {},
+  "version": 0.4
+}

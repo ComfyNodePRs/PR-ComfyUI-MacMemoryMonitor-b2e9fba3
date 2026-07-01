@@ -1,0 +1,15 @@
+[project]
+name = "comfyui-macmemorymonitor"
+description = "Real-time memory monitor for ComfyUI on Apple Silicon (MPS / unified memory) — unified RAM, MPS driver/active, MLX Metal, swap, and per-run peaks. The Mac analogue of ComfyUI-MemoryVisualization."
+version = "1.0.0"
+license = { file = "LICENSE" }
+requires-python = ">=3.9"
+dependencies = ["psutil"]
+
+[project.urls]
+Repository = "https://github.com/stratopause-lsc/ComfyUI-MacMemoryMonitor"
+
+[tool.comfy]
+PublisherId = "stratopause-lsc"
+DisplayName = "ComfyUI-MacMemoryMonitor"
+Icon = ""
