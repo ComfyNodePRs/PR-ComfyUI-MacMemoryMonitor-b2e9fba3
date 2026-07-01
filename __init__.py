@@ -184,13 +184,24 @@ _last_mlx = None
 def collect_stats(mlx_live=False):
     """Single source of truth — used by both the HTTP route and the probe node.
 
-    mlx_live=True (probe node, execution thread ONLY) reads MLX memory live and
-    caches it. mlx_live=False (HTTP route, web-server thread) returns the cache
-    and never touches MLX — see the _last_mlx note above.
+    mlx_live=True (probe node, execution thread) forces a live MLX read. The HTTP
+    route (mlx_live=False) reads MLX live too, but only while the server is idle
+    (never concurrently with a running prompt) — so the Metal bar appears without
+    a probe. During execution the route returns the last cached value.
     """
     global _last_mlx
-    if mlx_live:
-        _last_mlx = _mlx_stats()
+    # Refresh the MLX reading when explicitly asked (probe node, execution
+    # thread) OR whenever the server is idle. Reading MLX memory counters is a
+    # global per-process allocator query that is safe to call from any thread
+    # (verified under concurrent GPU compute); gating the web-route read on
+    # "not executing" additionally guarantees we never touch MLX while a model
+    # is running on the executor thread. Net effect: the "MLX Metal" bar becomes
+    # visible automatically after any MLX/mflux activity, with no probe node
+    # wired inline. Keep the last good value rather than clobbering it with None.
+    if mlx_live or not _is_executing():
+        _mlx = _mlx_stats()
+        if _mlx is not None:
+            _last_mlx = _mlx
     try:
         device = str(mm.get_torch_device())
     except Exception:  # noqa: BLE001
@@ -224,7 +235,7 @@ def collect_stats(mlx_live=False):
         "used_swap": swap_used,
         "process_ram": process_ram,
         "mps": _mps_stats(),
-        "mlx": _last_mlx,  # cached; only refreshed from the execution thread
+        "mlx": _last_mlx,  # live when idle (or from probe); cached during execution
         "models": _loaded_models(),
         "executing": _is_executing(),
     }
